@@ -29,7 +29,7 @@ src/main/kotlin/com/luancta/gerenciador/estacionamento/
   bootstrap/            # carga inicial de setores e vagas no startup
 
 src/main/resources/
-  application.properties
+  application.yml
   db/migration/         # scripts Flyway
 ```
 
@@ -54,8 +54,6 @@ As regras abaixo estao implementadas nos casos de uso e no servico de precificac
   - no `ENTRY`, quando `sector`/`sectorId` e informado;
   - no `PARKED`, como retrovalidacao quando a estadia ainda nao conhecia o setor.
 
-## Como iniciar a aplicacao
-
 ### Pre requisitos
 
 - Java 21
@@ -79,27 +77,32 @@ Testes:
 - Cucumber (`cucumber-java`, `cucumber-spring`, `cucumber-junit-platform-engine`) para BDD
 - H2 (`com.h2database:h2`) para testes em memoria
 
-### Opcao 1 - Rodar tudo com Docker Compose
+## Como iniciar a aplicacao
 
-```powershell
-Set-Location "E:\Dev\estapar\gerenciador-estacionamento"
-docker compose up --build
+### pre-requisito - rodar o build e gerar o JAR
+```bash
+    .\gradlew.bat build bootJar --no-daemon
 ```
 
-### Opcao 2 - Rodar app local e dependencias em Docker
+### Opcao 1 - Rodar tudo com Docker Compose
+
+```bash
+    docker compose up --build
+```
+
+### Opcao 2 - Rodar app local e dependencias em Docker 
+#### OBS.: essa opção é para acessar swagger e endpoints - devido ao garage-sim só funcionar no modo HOST
 
 1. Suba apenas banco e simulador:
 
-```powershell
-Set-Location "E:\Dev\estapar\gerenciador-estacionamento"
-docker compose up -d mysql garage-sim
+```bash
+    docker compose up -d mysql garage-sim
 ```
 
 2. Suba a aplicacao via Gradle:
 
-```powershell
-Set-Location "E:\Dev\estapar\gerenciador-estacionamento"
-.\gradlew.bat bootRun
+```bash
+    .\gradlew.bat bootRun
 ```
 
 A API sobe na porta `3003`.
@@ -131,21 +134,13 @@ Arquivos importantes:
 
 Executar apenas BDD:
 
-```powershell
-Set-Location "E:\Dev\estapar\gerenciador-estacionamento"
-.\gradlew.bat cucumberTest --no-daemon
+```bash
+    .\gradlew.bat cucumberTest --no-daemon
 ```
 
 Executar suite completa (unitarios + integracao + BDD):
 
-```powershell
-Set-Location "E:\Dev\estapar\gerenciador-estacionamento"
-.\gradlew.bat test --no-daemon
-```
+```bash
 
-## Testes
-
-```powershell
-Set-Location "E:\Dev\estapar\gerenciador-estacionamento"
-.\gradlew.bat test --no-daemon
+    .\gradlew.bat test --no-daemon
 ```

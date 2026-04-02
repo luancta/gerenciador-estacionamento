@@ -1,7 +1,6 @@
 package com.luancta.gerenciador.estacionamento.application.model.webhook
 
 import java.math.BigDecimal
-import java.time.Instant
 import java.time.LocalDateTime
 
 enum class WebhookEvent {

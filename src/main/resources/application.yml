@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: gerenciador-estacionamento
+
+  datasource:
+    url: "${DB_URL:jdbc:mysql://localhost:3306/parkingdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo}"
+    username: "${DB_USERNAME:parking}"
+    password: "${DB_PASSWORD:parking123}"
+
+  flyway:
+    locations: classpath:db/migration
+    baseline-on-migrate: "${FLYWAY_BASELINE_ON_MIGRATE:false}"
+
+  jpa:
+    hibernate:
+      ddl-auto: "${JPA_DDL_AUTO:validate}"
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: America/Sao_Paulo
+        format_sql: true
+        show_sql: false
+    open-in-view: false
+
+  jackson:
+    time-zone: America/Sao_Paulo
+
+server:
+  port: 3003
+
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    com.luancta: DEBUG
+
+garage:
+  bootstrap:
+    url: "${GARAGE_BOOTSTRAP_URL:http://localhost:3000/garage}"
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+  override-with-generic-response: false
+  api-title: Gerenciador de Estacionamento
+  api-description: API para gerenciamento de estacionamento com webhook de ocupacao e faturamento
+  api-version: 0.0.1
