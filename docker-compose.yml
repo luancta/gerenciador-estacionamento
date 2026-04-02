@@ -1,0 +1,65 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: estacionamento-mysql
+    environment:
+      TZ: America/Sao_Paulo
+      MYSQL_DATABASE: parkingdb
+      MYSQL_USER: parking
+      MYSQL_PASSWORD: parking123
+      MYSQL_ROOT_PASSWORD: root123
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot123"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./src/main/resources/db/migration:/docker-entrypoint-initdb.d:ro
+    networks:
+      - parking-network
+
+  garage-sim:
+    image: cfontes0estapar/garage-sim:1.0.0
+    container_name: garage-sim
+    network_mode: host
+    restart: unless-stopped
+    environment:
+      TZ: America/Sao_Paulo
+      EXTERNAL_API_URL: http://localhost:3003/webhook
+      RUST_LOG: debug
+      LOG_LEVEL: debug
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gerenciador-estacionamento-app
+    depends_on:
+      mysql:
+        condition: service_healthy
+      garage-sim:
+        condition: service_started
+    network_mode: host
+    ports:
+      - "3003:3003"
+    environment:
+      TZ: America/Sao_Paulo
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:mysql://localhost:3306/parkingdb?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_USERNAME: parking
+      DB_PASSWORD: parking123
+      JPA_DDL_AUTO: validate
+      GARAGE_BOOTSTRAP_URL: http://localhost:3000/garage
+      FLYWAY_BASELINE_ON_MIGRATE: 'true'
+      JAVA_TOOL_OPTIONS: "-Duser.timezone=America/Sao_Paulo -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+
+volumes:
+  mysql_data:
+
+networks:
+  parking-network:
+    driver: bridge

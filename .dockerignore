@@ -1,0 +1,8 @@
+.git
+.gradle
+.idea
+build/**
+out
+*.iml
+
+!build/libs/*.jar
